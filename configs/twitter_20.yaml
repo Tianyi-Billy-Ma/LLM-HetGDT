@@ -1,0 +1,51 @@
+# Twitter-HetDrug, 20% train — run: uv run python -m llm_hetgdt.main configs/twitter_20.yaml
+# Tagged values: [T12] = paper Table 12 (best hyper-parameters), [S4.x] = paper section,
+# [A#] = assumption listed in docs/method.md.
+seed: 0
+num_runs: 5                 # [S4.2] five runs, mean reported
+data:
+  source: twitter_hetdrug
+  root: null                    # or set LLM_HETGDT_DATA; see docs/data.md
+split: {train: 0.2, valid: 0.1}   # [S4.3] train 10/20/40%, valid 10%, rest test
+metapaths:                      # [App. D.3] UTU, UTKTU, UKU
+  - user-tweet-user
+  - user-tweet-keyword-tweet-user
+  - user-keyword-user
+metapath_samples: 10            # [A3] random walks per node per meta-path
+pretrain:
+  dim: 512                      # [T12] Dim.
+  tau: 0.5                      # [A6]
+  feat_drop: 0.1                # [A6]
+  attn_drop: 0.1                # [A6]
+  lr: 1.0e-3                    # [A6]
+  weight_decay: 0.0             # [A6]
+  epochs: 500                 # [S4.2] fixed 500 epochs
+  batch_size: 4096              # [A2]
+augment:
+  backend: llm                # llm = paper [S3.2.1]; noise = offline stand-in
+  model: meta-llama/Llama-3.1-70B-Instruct   # [S4.2]
+  encoder: sentence-transformers/all-MiniLM-L6-v2   # [A8] 384-d SentenceBert
+  cache: outputs/llm_cache.json
+  chunk: 20                     # [A9] neighbours per edge prompt
+prompt:
+  num_tokens: 15             # [T12] # basic vec. (K)
+  heads: 1                     # [T12] Att. Head
+  layers: 2                    # [T12] Layers
+  norm: layer                   # [T12] Normalize
+  dropout: 0.5                   # [T12] Dropout
+  lr: 1.0e-3                        # [T12] LR.
+  weight_decay: 1.0e-5              # [T12] Decay
+  delta: 5.0e-2                 # [T12] delta
+  lambda: 1.0e-3                # [T12] lambda
+  tau: 0.5                      # [A6]
+  epochs: 500                 # [S4.2]
+  node_prompt: true
+  structure_prompt: true
+  class_prompt: true
+baseline:                       # [A10] one shared setting, not grid-searched
+  dim: 512
+  dropout: 0.5
+  lr: 1.0e-3
+  weight_decay: 1.0e-5
+  epochs: 500
+methods: [llm_hetgdt, llm_hetgdt-A1, llm_hetgdt-A2, llm_hetgdt-A3, llm_hetgdt-A4, gcn, heco, reweight, oversample, smote]
