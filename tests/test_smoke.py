@@ -6,7 +6,7 @@ from pathlib import Path
 
 import yaml
 
-from llm_hetgdt.main import main
+from src.main import main
 
 
 def test_pipeline_end_to_end(tmp_path):

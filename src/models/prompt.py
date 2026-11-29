@@ -10,10 +10,10 @@ import torch
 import torch.nn.functional as F
 from torch import nn
 
-from llm_hetgdt.data.schema import TARGET
-from llm_hetgdt.data.views import Views
-from llm_hetgdt.models.heco import HeCo
-from llm_hetgdt.models.layers import MLP, PMA, SemanticAttention, att
+from src.data.schema import TARGET
+from src.data.views import Views
+from src.models.heco import HeCo
+from src.models.layers import MLP, PMA, SemanticAttention, att
 
 
 class LLMHetGDT(nn.Module):

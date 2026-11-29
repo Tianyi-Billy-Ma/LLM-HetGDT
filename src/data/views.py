@@ -10,7 +10,7 @@ import numpy as np
 import torch
 from sklearn.model_selection import train_test_split
 
-from llm_hetgdt.data.schema import TARGET, HetGraph
+from src.data.schema import TARGET, HetGraph
 
 
 @dataclass

@@ -78,7 +78,7 @@ GMean for every method in `methods:`.
 ## Layout
 
 ```
-src/llm_hetgdt/
+src/
 ├── main.py            # entry point: pretrain -> per run: split, augment, tune, baselines
 ├── data/              # schema, private loader, synthetic generator, meta-path views, LLM augmentation
 ├── models/            # HeCo encoder, prompt model, PMA / attention layers, baselines

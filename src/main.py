@@ -1,4 +1,4 @@
-"""Entry point: uv run python -m llm_hetgdt.main configs/<name>.yaml
+"""Entry point: uv run python -m src.main configs/<name>.yaml
 
 Pre-train once on the unlabeled original graph G, then for each run: a fresh
 stratified split, HG augmentation on that split's labelled minority users,
@@ -17,12 +17,12 @@ import numpy as np
 import torch
 import yaml
 
-from llm_hetgdt.data.augment import LLMBackend, augment
-from llm_hetgdt.data.schema import TARGET, HetGraph
-from llm_hetgdt.data.synthetic import make_synthetic
-from llm_hetgdt.data.twitter_hetdrug import load_twitter_hetdrug
-from llm_hetgdt.data.views import build_views, stratified_split
-from llm_hetgdt.train import loops
+from src.data.augment import LLMBackend, augment
+from src.data.schema import TARGET, HetGraph
+from src.data.synthetic import make_synthetic
+from src.data.twitter_hetdrug import load_twitter_hetdrug
+from src.data.views import build_views, stratified_split
+from src.train import loops
 
 log = logging.getLogger("llm_hetgdt")
 
