@@ -4,6 +4,7 @@ the stratified splits of Sec. 4.3.
 """
 
 from dataclasses import dataclass
+from itertools import pairwise
 
 import numpy as np
 import torch
@@ -50,7 +51,7 @@ def sample_metapath(
     n = graph.num(path[0])
     start = torch.arange(n).repeat(num_samples)
     cur, alive = start.clone(), torch.ones(len(start), dtype=torch.bool)
-    for a, b in zip(path, path[1:]):
+    for a, b in pairwise(path):
         rowptr, col = _csr(type_edges(graph, a, b), graph.num(a))
         deg = rowptr[cur + 1] - rowptr[cur]
         alive &= deg > 0
