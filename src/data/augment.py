@@ -21,7 +21,7 @@ from pathlib import Path
 
 import torch
 
-from llm_hetgdt.data.schema import PARTICIPANT, TARGET, HetGraph
+from src.data.schema import PARTICIPANT, TARGET, HetGraph
 
 NODE_INSTRUCTION = (  # App. C, Table 8 (verbatim)
     "Act as an expert in social network analysis, your task is to generate a "
