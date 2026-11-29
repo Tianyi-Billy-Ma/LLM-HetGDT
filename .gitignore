@@ -1,0 +1,37 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+
+# Secrets. The committed template is .env.example.
+.env
+
+# Everything produced by running: installs, logs, runs, checkpoints, caches.
+/outputs/
+
+# Paper checkout (its own git repo, e.g. an Overleaf clone)
+paper/
+
+# Agent tool state
+.omc/
+.omo/
+.omx/
+.codegraph/
+.claude/settings.local.json
+.claude/worktrees/
+.worktrees/
+
+# OS / editors
+.DS_Store
+.vscode/
+.idea/
+
+# Private data and LLM caches (never commit)
+/data/
