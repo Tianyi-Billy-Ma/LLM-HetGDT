@@ -42,6 +42,7 @@ prompt:
   node_prompt: true
   structure_prompt: true
   class_prompt: true
+  schema_view: false             # [A20] true: Z = z^mp + z^sc so Eq. 7 prompts train
 baseline:                       # [A10] one shared setting, not grid-searched
   dim: 256
   dropout: 0.5

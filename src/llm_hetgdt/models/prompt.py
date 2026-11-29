@@ -33,10 +33,12 @@ class LLMHetGDT(nn.Module):
         d_t = in_dims[TARGET]
         if cfg["node_prompt"]:
             # F^C in R^{K x d_T} per class, and F^A in R^{K x d_A} per other type.
+            # F^A only exists with schema_view: under Z = z^mp (Sec. 3.1) no
+            # non-target feature reaches Z, so Eq. 7 would be dead (A20).
             self.class_tokens = nn.Parameter(torch.empty(num_classes, k, d_t).uniform_(-1, 1))
             self.type_tokens = nn.ParameterDict({
                 t: nn.Parameter(torch.empty(k, d).uniform_(-1, 1))
-                for t, d in in_dims.items() if t != TARGET
+                for t, d in in_dims.items() if t != TARGET and cfg["schema_view"]
             })
             self.node_pma = PMA(d_t, heads, layers, drop)
         if cfg["structure_prompt"]:
@@ -59,7 +61,7 @@ class LLMHetGDT(nn.Module):
     def init_prototypes(self, x, views: Views, idx: torch.Tensor, y: torch.Tensor):
         """Eq. 10: each prototype = mean pre-trained embedding of its labelled nodes."""
         if self.cfg["class_prompt"]:
-            z = self.encoder.embed(x, views)[idx]
+            z = self.encoder.embed(x, views, self.cfg["schema_view"])[idx]
             for c in range(len(self.prototypes)):
                 self.prototypes[c] = z[y == c].mean(0)
 
@@ -76,7 +78,7 @@ class LLMHetGDT(nn.Module):
         return out
 
     def embed(self, x, views: Views) -> torch.Tensor:
-        z = self.encoder.embed(self.prompt_features(x), views)
+        z = self.encoder.embed(self.prompt_features(x), views, self.cfg["schema_view"])
         out = self.proj(z)
         if self.cfg["structure_prompt"]:
             n = z.shape[0]

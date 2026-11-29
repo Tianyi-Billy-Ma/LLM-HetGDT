@@ -66,16 +66,20 @@ class HeCo(nn.Module):
         ]
         return self.mp_sem(zs)
 
-    def embed(self, x: dict[str, torch.Tensor], views: Views) -> torch.Tensor:
-        """Z = z^mp (Sec. 3.1): the meta-path view embedding of target nodes."""
-        return self._mp(self._project(x)[TARGET], views)
+    def _sc(self, h, views: Views):
+        return self.sc_sem([self.sc_att[t](h[t], h[TARGET], e) for t, e in views.schema.items()])
+
+    def embed(self, x: dict[str, torch.Tensor], views: Views, schema_view: bool = False):
+        """Z = z^mp (Sec. 3.1), the meta-path view embedding of target nodes.
+        schema_view=True returns z^mp + z^sc instead, so non-target features
+        (and their Eq. 7 prompts) reach Z (assumption A20)."""
+        h = self._project(x)
+        z = self._mp(h[TARGET], views)
+        return z + self._sc(h, views) if schema_view else z
 
     def loss(self, x, views: Views, batch: torch.Tensor) -> torch.Tensor:
         h = self._project(x)
-        z_mp = self._mp(h[TARGET], views)
-        z_sc = self.sc_sem([
-            self.sc_att[t](h[t], h[TARGET], e) for t, e in views.schema.items()
-        ])
+        z_mp, z_sc = self._mp(h[TARGET], views), self._sc(h, views)
         return contrastive_loss(self.head(z_mp[batch]), self.head(z_sc[batch]), self.tau)
 
 

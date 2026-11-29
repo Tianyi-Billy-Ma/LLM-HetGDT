@@ -75,6 +75,7 @@ not the paper's method.
   - X̂_i = X_i + PMA({F̄^C}) (Eq. 6; PMA is Eqs. 14-17, one seed, h heads).
   - Every other type A has tokens F^A ∈ R^{K×d_A}, and
     X̂^A = X^A + Att(X^A, F^A) (Eq. 7).
+    These tokens only exist when `prompt.schema_view: true` (A20).
 - **Structure prompt** (Eqs. 8-9): H^P_i = PMA({Z_j : j ∈ N^P(i)}) for each
   meta-path P, then S = SM-Att({H^P}) (semantic attention, Eqs. 18-20).
 - **Drug trafficking prompt** (Eq. 10): class prototypes C = [p, n] ∈ R^{2×d}.
@@ -218,6 +219,20 @@ Tags such as `[A3]` in configs and code refer to this list.
   never traverse user-follow-user, and the schema view covers only tweet and
   keyword neighbours. Follow edges that the LLM selects for synthetic users
   (Eq. 4) are added to G' but cannot affect these models.
+- **A20 `prompt.schema_view` (decision 2026-11-29, chosen by the author).** The
+  paper contradicts itself here. Sec. 3.1 adopts Z = z^mp, and the meta-path
+  view reads only user features. Sec. 3.2.2 feeds prompted features of *all*
+  types (Eq. 7) into the pre-trained HGNN. Under Z = z^mp, the tweet and keyword
+  prompts can never reach Z or the loss. The draft at `aafb7aa` had the same
+  dead path.
+  - `false` (default): Z = z^mp, exactly as Sec. 3.1 says. The Eq. 7
+    tweet/keyword tokens are not created, because they would get no gradient.
+  - `true`: during prompt tuning and prototype initialisation, Z = z^mp + z^sc.
+    The frozen schema-view encoder consumes the prompted tweet and keyword
+    features, so the Eq. 7 tokens train. This departs from Sec. 3.1. The sum,
+    rather than another way of combining the views, is our choice.
+  - Pre-training is identical in both settings. `tests/test_components.py`
+    checks that every trainable parameter gets a gradient under each setting.
 
 ## What the paper leaves open
 

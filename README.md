@@ -61,6 +61,16 @@ uv sync --extra llm
 LLM_HETGDT_DATA=/path/to/twitter-hetdrug scripts/run.sh configs/twitter_10.yaml
 ```
 
+**`prompt.schema_view`** (default `false`) chooses between two readings of the
+paper:
+
+- `false` follows Sec. 3.1: Z is the meta-path view only, so the Eq. 7 prompts
+  on tweets and keywords have no effect and are not built.
+- `true` adds the schema-view embedding to Z during prompt tuning, so those
+  prompts train.
+
+See [`docs/method.md`](docs/method.md), A20.
+
 Each run writes `outputs/<config>-<date>/` with `config.yaml`, `encoder.pt` and
 `results.json`. `results.json` has per-run and mean ± std test Macro-F1 and
 GMean for every method in `methods:`.

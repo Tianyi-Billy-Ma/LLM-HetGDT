@@ -148,3 +148,32 @@ def test_smote_rejects_singleton_class():
     z, y = torch.randn(10, 4), torch.tensor([0] * 9 + [1])
     with pytest.raises(ValueError, match="SMOTE needs >= 2"):
         baselines.smote(z, y, torch.Generator().manual_seed(0))
+
+
+@pytest.mark.parametrize("schema_view", [False, True])
+def test_prompt_gradient_flow(schema_view):
+    """Every trainable prompt parameter gets a gradient (review P1). With
+    schema_view=False (Sec. 3.1, Z = z^mp) there are no tweet/keyword tokens;
+    with True they exist and train (A20)."""
+    from pathlib import Path
+
+    import yaml
+
+    from llm_hetgdt.data.views import build_views
+    from llm_hetgdt.models.prompt import LLMHetGDT
+    from llm_hetgdt.train import loops
+
+    cfg = yaml.safe_load(Path("configs/synthetic.yaml").read_text())
+    g = make_synthetic(num_users=80, num_tweets=200, num_keywords=10, dim=16)
+    views = build_views(g, cfg["metapaths"], 3, 0)
+    enc = loops.pretrain(g, views, {**cfg["pretrain"], "dim": 16, "epochs": 1}, 0)
+    pcfg = {**cfg["prompt"], "dim": 16, "heads": 1, "dropout": 0.0, "schema_view": schema_view}
+    model = LLMHetGDT(enc, {t: x.shape[1] for t, x in g.x.items()}, 16, 2, 3, pcfg)
+    model.init_prototypes(g.x, views, torch.arange(40), g.y[:40])
+    z = model.embed(g.x, views)
+    model.loss(model.logits(z[:40]), g.y[:40]).backward()
+
+    assert set(model.type_tokens) == ({"tweet", "keyword"} if schema_view else set())
+    for name, p in model.named_parameters():
+        if p.requires_grad:
+            assert p.grad is not None and p.grad.abs().sum() > 0, name
