@@ -177,3 +177,18 @@ def test_prompt_gradient_flow(schema_view):
     for name, p in model.named_parameters():
         if p.requires_grad:
             assert p.grad is not None and p.grad.abs().sum() > 0, name
+
+
+def test_gcn_baseline_adds_bias_after_aggregation():
+    # Zero weights, bias 1 in both layers: A_norm H W + b must give exactly 1 on
+    # every node even with unequal degrees (path 0-1-2 with self loops); adding
+    # the bias before aggregation would give [0.908, 1.150, 0.908].
+    e = torch.tensor([[0, 1, 1, 2, 0, 1, 2], [1, 0, 2, 1, 0, 1, 2]])
+    gcn = baselines.GCN(2, 3, 2, 0.0).eval()
+    for lin in (gcn.l1, gcn.l2):
+        torch.nn.init.zeros_(lin.weight)
+        torch.nn.init.ones_(lin.bias)
+    seen = []
+    gcn.head.register_forward_pre_hook(lambda _, args: seen.append(args[0]))
+    gcn(torch.randn(3, 2), e)
+    assert torch.allclose(seen[0], torch.ones(3, 3))

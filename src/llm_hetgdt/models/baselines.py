@@ -22,9 +22,11 @@ class GCN(nn.Module):
 
     def forward(self, x: torch.Tensor, edges: torch.Tensor) -> torch.Tensor:
         n = x.shape[0]
-        h = F.relu(gcn_aggregate(self.l1(x), edges, n))
+        # A_norm X W + b: propagate, then the linear layer, so the bias is added
+        # after aggregation as in Kipf & Welling's GCN (W commutes with A_norm).
+        h = F.relu(self.l1(gcn_aggregate(x, edges, n)))
         h = F.dropout(h, self.drop, self.training)
-        h = F.relu(gcn_aggregate(self.l2(h), edges, n))
+        h = F.relu(self.l2(gcn_aggregate(h, edges, n)))
         return self.head(F.dropout(h, self.drop, self.training))
 
 
