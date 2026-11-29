@@ -147,13 +147,19 @@ Tags such as `[A3]` in configs and code refer to this list.
   positives with both directions weighted by λ; we did not copy that.
 - **A2 Pre-training batches.** Eq. 1 is computed on a random batch of
   `batch_size` = 4096 target nodes per step, because the full N×N similarity
-  matrix does not fit for 28k users. The encoder itself runs full-graph.
+  matrix does not fit for 28k users. The encoder itself runs full-graph. This
+  changes Eq. 1: anchors and negatives both come from the batch, and each step
+  sees 4096 anchors rather than all N.
 - **A3 Meta-path neighbours.** The paper gives only the three meta-paths. We
   merge all relations between two node types into one adjacency (e.g. U-T =
   post ∪ engage; T-K = include ∪ tag). Neighbours come from 10 uniform random
-  walks per node per meta-path, plus self loops. Exact UTKTU products would be
-  nearly dense; the draft also sampled (`AddMetaPaths(max_sample=5)`).
-  GCN aggregation is a mean over these neighbours.
+  walks per node per meta-path. Walk endpoints are not a uniform sample of the
+  distinct reachable neighbours: well-connected neighbours are hit more often.
+  Exact UTKTU products would be nearly dense; the draft also sampled
+  (`AddMetaPaths(max_sample=5)`). The sampled graph is symmetrised (meta-paths
+  like UTU are symmetric relations) and gets self loops. On it, HeCo's
+  meta-path layers and the GCN baseline use the standard GCN operator
+  D^-1/2 (A+I) D^-1/2 (Kipf & Welling 2017, which HeCo uses).
 - **A4 σ in Att (Eq. 13)** is LeakyReLU (from the draft). Feature and class
   tokens are initialised U(−1, 1) (draft).
 - **A5 Projection MLP.** One MLP, shared by Z, S and C, with Table 12's
@@ -181,8 +187,11 @@ Tags such as `[A3]` in configs and code refer to this list.
 - **A10 Baseline settings.** One shared setting with no grid search: dim from
   Table 12, dropout 0.5, LR 1e-3, decay 1e-5. So the baseline numbers here are
   not the paper's tuned numbers.
-- **A11 Re-weighting** uses inverse class frequency (normalised). The paper
-  cites class-balanced loss (Cui et al. 2019) but gives no β.
+- **A11 Re-weighting** uses inverse class frequency (normalised), as a
+  surrogate. The paper cites class-balanced loss (Cui et al. 2019) but gives no
+  β; the two agree only in the β → 1 limit. SMOTE raises an error, rather than
+  silently skipping, when a training class has a single sample: SMOTE cannot
+  interpolate from one point.
 - **A12 Labels.** The draft's raw labels are Negative / Seller / Buyer /
   Related. Like the draft, we map Negative to benign and the other three to
   participant.
@@ -191,6 +200,24 @@ Tags such as `[A3]` in configs and code refer to this list.
   L_o is applied to the raw prototypes C, not to the projected ones.
 - **A14 PMA attention** (Eq. 16) uses no 1/√d scaling, as written. The
   Set Transformer paper does scale.
+- **A15 One pre-training per config.** The encoder is pre-trained once, without
+  labels, and shared by all five runs. Only the supervised stage is repeated
+  per split. Sec. 4.2 says supervised methods were trained five times but does
+  not say whether pre-training was repeated.
+- **A16 The "HeCo" baseline** is our Eq. 1 encoder (single positive, one
+  direction) plus a 2-layer MLP on the frozen embeddings. It is not a separate
+  reproduction of original HeCo's bidirectional, multi-positive objective
+  (App. E, G3).
+- **A17 G4 baselines** (Re-weighting, Over-sampling, SMOTE) run on the frozen
+  HeCo embeddings with the same 2-layer MLP. App. E does not say which backbone
+  they used.
+- **A18 Ablations without the drug trafficking prompt** (A1, A2) replace the
+  prototype classifier with a linear layer trained by cross-entropy, and drop
+  L_o. Sec. 4.4 does not say what replaces the removed prompt.
+- **A19 Follow edges (R1) are not used** by any view. The meta-paths (App. D.3)
+  never traverse user-follow-user, and the schema view covers only tweet and
+  keyword neighbours. Follow edges that the LLM selects for synthetic users
+  (Eq. 4) are added to G' but cannot affect these models.
 
 ## What the paper leaves open
 

@@ -7,7 +7,7 @@ import torch
 import torch.nn.functional as F
 from torch import nn
 
-from llm_hetgdt.models.layers import MLP, mean_aggregate
+from llm_hetgdt.models.layers import MLP, gcn_aggregate
 
 
 class GCN(nn.Module):
@@ -22,9 +22,9 @@ class GCN(nn.Module):
 
     def forward(self, x: torch.Tensor, edges: torch.Tensor) -> torch.Tensor:
         n = x.shape[0]
-        h = F.relu(mean_aggregate(self.l1(x), edges, n))
+        h = F.relu(gcn_aggregate(self.l1(x), edges, n))
         h = F.dropout(h, self.drop, self.training)
-        h = F.relu(mean_aggregate(self.l2(h), edges, n))
+        h = F.relu(gcn_aggregate(self.l2(h), edges, n))
         return self.head(F.dropout(h, self.drop, self.training))
 
 
@@ -54,8 +54,10 @@ def smote(z: torch.Tensor, y: torch.Tensor, gen: torch.Generator, k: int = 5):
     zs, ys = [z], [y]
     for c, n in enumerate(counts.tolist()):
         need = int(counts.max()) - n
-        if n < 2 or need <= 0:
+        if n == 0 or need <= 0:
             continue
+        if n == 1:
+            raise ValueError(f"SMOTE needs >= 2 training samples of class {c}, got 1")
         zc = z[y == c]
         d = torch.cdist(zc, zc).fill_diagonal_(float("inf"))
         nn_idx = d.topk(min(k, n - 1), largest=False).indices

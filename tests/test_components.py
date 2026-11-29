@@ -4,6 +4,7 @@ import json
 import pickle
 
 import numpy as np
+import pytest
 import torch
 
 from llm_hetgdt.data.augment import augment, parse_selection
@@ -14,7 +15,7 @@ from llm_hetgdt.data.views import sample_metapath, stratified_split
 from llm_hetgdt.eval.metrics import evaluate
 from llm_hetgdt.models import baselines
 from llm_hetgdt.models.heco import contrastive_loss
-from llm_hetgdt.models.layers import PMA, segment_softmax
+from llm_hetgdt.models.layers import PMA, gcn_aggregate, segment_softmax
 
 
 def tiny_graph() -> HetGraph:
@@ -126,3 +127,24 @@ def test_private_loader_reads_documented_format(tmp_path, monkeypatch):
     assert g.y.tolist() == [1, 0, 1]
     assert g.edges[("user", "post", "tweet")].tolist() == [[0], [1]]
     assert g.text is None
+
+
+def test_gcn_aggregate_uses_symmetric_normalisation():
+    # Path 0-1-2 with self loops, constant features: D^-1/2 (A+I) D^-1/2 1.
+    e = torch.tensor([[0, 1, 1, 2, 0, 1, 2], [1, 0, 2, 1, 0, 1, 2]])
+    out = gcn_aggregate(torch.ones(3, 1), e, 3).flatten()
+    assert torch.allclose(out, torch.tensor([0.90825, 1.14983, 0.90825]), atol=1e-4)
+
+
+def test_metapath_edges_are_symmetric_with_self_loops():
+    g = make_synthetic(num_users=50, num_tweets=150, num_keywords=8, dim=8)
+    e = sample_metapath(g, ["user", "tweet", "user"], 3, torch.Generator().manual_seed(0))
+    pairs = {tuple(p) for p in e.T.tolist()}
+    assert all((d, s) in pairs for s, d in pairs)
+    assert all((i, i) in pairs for i in range(50))
+
+
+def test_smote_rejects_singleton_class():
+    z, y = torch.randn(10, 4), torch.tensor([0] * 9 + [1])
+    with pytest.raises(ValueError, match="SMOTE needs >= 2"):
+        baselines.smote(z, y, torch.Generator().manual_seed(0))

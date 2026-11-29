@@ -16,7 +16,7 @@ from llm_hetgdt.data.schema import TARGET, HetGraph
 @dataclass
 class Views:
     # One [2, E] edge list per meta-path over target nodes: row 0 = neighbour
-    # (message source), row 1 = centre node. Includes self loops.
+    # (message source), row 1 = centre node. Symmetric, with self loops.
     metapaths: list[torch.Tensor]
     # Network schema (HeCo): non-target neighbour type -> [2, E], row 0 indexes
     # the neighbour type, row 1 the target node.
@@ -47,7 +47,8 @@ def sample_metapath(
     graph: HetGraph, path: list[str], num_samples: int, gen: torch.Generator
 ) -> torch.Tensor:
     """Neighbours of each start node along `path` (e.g. user-tweet-user) by
-    `num_samples` uniform random walks per node, deduplicated, + self loops."""
+    `num_samples` uniform random walks per node, deduplicated, made symmetric
+    (meta-path relations like UTU are symmetric) and with self loops (A3)."""
     n = graph.num(path[0])
     start = torch.arange(n).repeat(num_samples)
     cur, alive = start.clone(), torch.ones(len(start), dtype=torch.bool)
@@ -60,9 +61,8 @@ def sample_metapath(
         off = (torch.rand(len(cur), generator=gen) * deg.clamp(min=1)).long()
         cur = torch.where(alive, col[(rowptr[cur] + off).clamp(max=len(col) - 1)], 0)
     loops = torch.arange(n)
-    e = torch.stack(
-        [torch.cat([cur[alive], loops]), torch.cat([start[alive], loops])]
-    )
+    src, dst = cur[alive], start[alive]
+    e = torch.stack([torch.cat([src, dst, loops]), torch.cat([dst, src, loops])])
     return torch.unique(e, dim=1)
 
 

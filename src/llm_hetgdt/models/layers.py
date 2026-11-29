@@ -18,11 +18,13 @@ def segment_softmax(scores: torch.Tensor, index: torch.Tensor, n: int) -> torch.
     return ex / den[index].clamp(min=1e-16)
 
 
-def mean_aggregate(x: torch.Tensor, edges: torch.Tensor, n: int) -> torch.Tensor:
-    """out[i] = mean of x[j] over edges (j -> i)."""
-    out = torch.zeros(n, x.shape[1], dtype=x.dtype).index_add(0, edges[1], x[edges[0]])
-    deg = torch.bincount(edges[1], minlength=n).clamp(min=1)
-    return out / deg[:, None]
+def gcn_aggregate(x: torch.Tensor, edges: torch.Tensor, n: int) -> torch.Tensor:
+    """GCN propagation D^-1/2 (A + I) D^-1/2 x (Kipf & Welling 2017), as used by
+    HeCo's meta-path encoder and the GCN baseline. `edges` [2, E] must already be
+    symmetric and contain self loops (`views.sample_metapath` guarantees both)."""
+    deg = torch.bincount(edges[1], minlength=n).float().clamp(min=1)
+    w = (deg[edges[0]] * deg[edges[1]]).rsqrt()[:, None]
+    return torch.zeros(n, x.shape[1], dtype=x.dtype).index_add(0, edges[1], w * x[edges[0]])
 
 
 class MLP(nn.Sequential):

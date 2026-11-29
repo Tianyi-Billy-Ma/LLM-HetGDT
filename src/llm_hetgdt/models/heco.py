@@ -8,7 +8,7 @@ from torch import nn
 
 from llm_hetgdt.data.schema import TARGET
 from llm_hetgdt.data.views import Views
-from llm_hetgdt.models.layers import SemanticAttention, mean_aggregate, segment_softmax
+from llm_hetgdt.models.layers import SemanticAttention, gcn_aggregate, segment_softmax
 
 
 class SchemaAttention(nn.Module):
@@ -61,7 +61,7 @@ class HeCo(nn.Module):
     def _mp(self, h_tgt, views: Views):
         n = h_tgt.shape[0]
         zs = [
-            act(mean_aggregate(lin(h_tgt), e, n))
+            act(gcn_aggregate(lin(h_tgt), e, n))
             for lin, act, e in zip(self.mp_lin, self.mp_act, views.metapaths)
         ]
         return self.mp_sem(zs)
