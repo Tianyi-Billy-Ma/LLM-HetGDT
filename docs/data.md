@@ -10,10 +10,10 @@ Set the location in the config (`data.root`) or in the environment:
 
 ```sh
 export LLM_HETGDT_DATA=/path/to/twitter-hetdrug
-uv run python -m llm_hetgdt.main configs/twitter_10.yaml
+uv run python -m src.main configs/twitter_10.yaml
 ```
 
-The loader is `src/llm_hetgdt/data/twitter_hetdrug.py`. It expects the layout
+The loader is `src/data/twitter_hetdrug.py`. It expects the layout
 the original code read:
 
 | File | Content |

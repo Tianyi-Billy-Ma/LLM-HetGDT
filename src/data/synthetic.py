@@ -9,7 +9,7 @@ keywords, so there is signal for the models to find.
 
 import torch
 
-from llm_hetgdt.data.schema import HetGraph
+from src.data.schema import HetGraph
 
 
 def make_synthetic(

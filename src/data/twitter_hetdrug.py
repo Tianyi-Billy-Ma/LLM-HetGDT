@@ -23,7 +23,7 @@ from pathlib import Path
 import numpy as np
 import torch
 
-from llm_hetgdt.data.schema import BENIGN, NODE_TYPES, PARTICIPANT, HetGraph
+from src.data.schema import BENIGN, NODE_TYPES, PARTICIPANT, HetGraph
 
 ENV_VAR = "LLM_HETGDT_DATA"
 

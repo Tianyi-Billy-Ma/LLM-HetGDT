@@ -6,9 +6,9 @@ import torch
 import torch.nn.functional as F
 from torch import nn
 
-from llm_hetgdt.data.schema import TARGET
-from llm_hetgdt.data.views import Views
-from llm_hetgdt.models.layers import SemanticAttention, gcn_aggregate, segment_softmax
+from src.data.schema import TARGET
+from src.data.views import Views
+from src.models.layers import SemanticAttention, gcn_aggregate, segment_softmax
 
 
 class SchemaAttention(nn.Module):

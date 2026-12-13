@@ -10,12 +10,12 @@ import torch
 import torch.nn.functional as F
 from torch import nn
 
-from llm_hetgdt.data.schema import TARGET, HetGraph
-from llm_hetgdt.data.views import Views
-from llm_hetgdt.eval.metrics import evaluate
-from llm_hetgdt.models import baselines
-from llm_hetgdt.models.heco import HeCo
-from llm_hetgdt.models.prompt import LLMHetGDT
+from src.data.schema import TARGET, HetGraph
+from src.data.views import Views
+from src.eval.metrics import evaluate
+from src.models import baselines
+from src.models.heco import HeCo
+from src.models.prompt import LLMHetGDT
 
 log = logging.getLogger(__name__)
 NUM_CLASSES = 2

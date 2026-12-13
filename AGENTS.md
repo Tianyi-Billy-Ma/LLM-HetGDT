@@ -7,8 +7,8 @@ trafficking detection. Code only: the dataset is private.
 
 ## Layout
 
-- `src/llm_hetgdt/`: all logic.
-  - `main.py`: the entry point, `uv run python -m llm_hetgdt.main configs/<name>.yaml`.
+- `src/`: all logic.
+  - `main.py`: the entry point, `uv run python -m src.main configs/<name>.yaml`.
   - `data/`:
     - `schema.py`: the `HetGraph` every loader returns.
     - `twitter_hetdrug.py`: the private loader.

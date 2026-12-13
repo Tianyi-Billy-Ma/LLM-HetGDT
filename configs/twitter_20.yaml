@@ -1,4 +1,4 @@
-# Twitter-HetDrug, 20% train — run: uv run python -m llm_hetgdt.main configs/twitter_20.yaml
+# Twitter-HetDrug, 20% train — run: uv run python -m src.main configs/twitter_20.yaml
 # Tagged values: [T12] = paper Table 12 (best hyper-parameters), [S4.x] = paper section,
 # [A#] = assumption listed in docs/method.md.
 seed: 0

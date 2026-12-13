@@ -7,7 +7,7 @@ import torch
 import torch.nn.functional as F
 from torch import nn
 
-from llm_hetgdt.models.layers import MLP, gcn_aggregate
+from src.models.layers import MLP, gcn_aggregate
 
 
 class GCN(nn.Module):

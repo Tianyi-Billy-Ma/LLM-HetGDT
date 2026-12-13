@@ -1,4 +1,4 @@
-# Synthetic Twitter-HetDrug-shaped graph (no real data), Table 7 10% setting — run: uv run python -m llm_hetgdt.main configs/synthetic.yaml
+# Synthetic Twitter-HetDrug-shaped graph (no real data), Table 7 10% setting — run: uv run python -m src.main configs/synthetic.yaml
 # Tagged values: [T12] = paper Table 12 (best hyper-parameters), [S4.x] = paper section,
 # [A#] = assumption listed in docs/method.md.
 seed: 0

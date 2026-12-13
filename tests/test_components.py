@@ -7,15 +7,15 @@ import numpy as np
 import pytest
 import torch
 
-from llm_hetgdt.data.augment import augment, parse_selection
-from llm_hetgdt.data.schema import HetGraph
-from llm_hetgdt.data.synthetic import make_synthetic
-from llm_hetgdt.data.twitter_hetdrug import load_twitter_hetdrug
-from llm_hetgdt.data.views import sample_metapath, stratified_split
-from llm_hetgdt.eval.metrics import evaluate
-from llm_hetgdt.models import baselines
-from llm_hetgdt.models.heco import contrastive_loss
-from llm_hetgdt.models.layers import PMA, gcn_aggregate, segment_softmax
+from src.data.augment import augment, parse_selection
+from src.data.schema import HetGraph
+from src.data.synthetic import make_synthetic
+from src.data.twitter_hetdrug import load_twitter_hetdrug
+from src.data.views import sample_metapath, stratified_split
+from src.eval.metrics import evaluate
+from src.models import baselines
+from src.models.heco import contrastive_loss
+from src.models.layers import PMA, gcn_aggregate, segment_softmax
 
 
 def tiny_graph() -> HetGraph:
@@ -159,9 +159,9 @@ def test_prompt_gradient_flow(schema_view):
 
     import yaml
 
-    from llm_hetgdt.data.views import build_views
-    from llm_hetgdt.models.prompt import LLMHetGDT
-    from llm_hetgdt.train import loops
+    from src.data.views import build_views
+    from src.models.prompt import LLMHetGDT
+    from src.train import loops
 
     cfg = yaml.safe_load(Path("configs/synthetic.yaml").read_text())
     g = make_synthetic(num_users=80, num_tweets=200, num_keywords=10, dim=16)
